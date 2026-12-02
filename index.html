@@ -1,1 +1,824 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vidjey - Video</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #171923;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 680px;
+  margin: auto;
+  padding: 20px 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+
+button {
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+
+.upload {
+  background: #111827;
+  color: white;
+  border: none;
+  padding: 18px 32px;
+  border-radius: 40px;
+  font-size: 17px;
+}
+
+/* VIDEO */
+
+.video-area {
+  position: relative;
+  width: 100%;
+  margin-top: 25px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #000;
+  aspect-ratio: 0.60;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+/* BLUE LOADING */
+
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .3s ease;
+}
+
+.loading-screen.hide {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* SPINNER */
+
+.spinner {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  animation: spin 1.2s linear infinite;
+}
+
+.spinner span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: #2196ff;
+  transform: rotate(calc(var(--i) * 30deg))
+             translateY(-32px);
+  opacity: calc(0.2 + var(--i) * 0.065);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* LOADING TEXT */
+
+.loading-text {
+  color: #2196ff;
+  font-size: 16px;
+  letter-spacing: 2px;
+  margin-top: 25px;
+  font-weight: 500;
+}
+
+/* PROGRESS BAR */
+
+.progress-container {
+  width: 105px;
+  height: 4px;
+  background: #102b49;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.progress-bar {
+  width: 65%;
+  height: 100%;
+  background: #2196ff;
+  border-radius: 20px;
+  animation: loadingMove 1.4s ease-in-out infinite;
+}
+
+@keyframes loadingMove {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(180%);
+  }
+}
+
+/* PLAY BUTTON */
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  z-index: 2;
+}
+
+.play-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 20px rgba(0,0,0,.15);
+}
+
+.play-triangle {
+  width: 0;
+  height: 0;
+  border-top: 16px solid transparent;
+  border-bottom: 16px solid transparent;
+  border-left: 25px solid #000;
+  margin-left: 8px;
+}
+
+.play-overlay.hidden {
+  display: none;
+}
+
+/* CONTENT */
+
+.content {
+  text-align: center;
+  margin-top: 35px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.buttons button {
+  width: 100%;
+  padding: 21px 12px;
+  border: 1px solid #dce1e7;
+  border-radius: 15px;
+  background: #f9fafb;
+  color: #3976d5;
+  font-size: 17px;
+}
+
+.status {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  margin-top: 10px;
+}
+
+@media(max-width:480px) {
+  .play-circle {
+    width: 82px;
+    height: 82px;
+  }
+
+  .play-triangle {
+    border-top-width: 14px;
+    border-bottom-width: 14px;
+    border-left-width: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">vidjey</div>
+
+    <button class="upload" id="upload" type="button">
+      Upload
+    </button>
+  </div>
+
+  <div class="video-area">
+
+    <video
+      id="video"
+      controls
+      playsinline
+      webkit-playsinline
+      preload="auto">
+      Browser tidak mendukung video.
+    </video>
+
+    <!-- BLUE LOADING -->
+
+    <div class="loading-screen" id="loadingScreen">
+
+      <div class="spinner">
+        <span style="--i:0"></span>
+        <span style="--i:1"></span>
+        <span style="--i:2"></span>
+        <span style="--i:3"></span>
+        <span style="--i:4"></span>
+        <span style="--i:5"></span>
+        <span style="--i:6"></span>
+        <span style="--i:7"></span>
+        <span style="--i:8"></span>
+        <span style="--i:9"></span>
+        <span style="--i:10"></span>
+        <span style="--i:11"></span>
+      </div>
+
+      <div class="loading-text" id="loadingText">
+        LOADING...
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar"></div>
+      </div>
+
+    </div>
+
+    <!-- PLAY BUTTON -->
+
+    <button
+      class="play-overlay hidden"
+      id="playOverlay"
+      type="button"
+      aria-label="Play video">
+
+      <span class="play-circle">
+        <span class="play-triangle"></span>
+      </span>
+
+    </button>
+
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="content"></div>
+
+  <div class="buttons">
+
+    <button id="collection" type="button">
+      Cek koleksi lainnya
+    </button>
+
+    <button id="telegram" type="button">
+      Join Telegram
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+// CONFIGURATION
+
+const ADSTERRA =
+"https://auctionr.org/4/8763dbf0c6249edefcd7d6433ff442b0";
+
+const TELEGRAM =
+"https://t.me/wuikwuik";
+
+const JSON_URL = "./videos.json";
+
+// ELEMENTS
+
+const video = document.getElementById("video");
+const overlay = document.getElementById("playOverlay");
+const statusText = document.getElementById("status");
+const loadingScreen = document.getElementById("loadingScreen");
+const loadingText = document.getElementById("loadingText");
+
+// VIDEO ID
+
+const params = new URLSearchParams(location.search);
+
+let pathId = location.pathname.split("/").pop() || "";
+
+try {
+  pathId = decodeURIComponent(pathId);
+} catch (error) {}
+
+const requestedId =
+  params.get("id") ||
+  (/\.mp4$/i.test(pathId) ? pathId : null);
+
+const videoId = requestedId || "default";
+
+const stateKey = "vidjey_state_" + videoId;
+const firstAdKey = "vidjey_first_ad_" + videoId;
+const secondAdKey = "vidjey_second_ad_" + videoId;
+const pendingKey = "vidjey_return_" + videoId;
+
+// STATE
+
+let resumePosition = 0;
+let videoLoaded = false;
+let navigating = false;
+let resuming = false;
+let metadataRestored = false;
+let previewSeeking = false;
+let previewFrameReady = false;
+let playbackStarted = false;
+let redirectingSecond = false;
+
+// LOADING CONTROL
+
+function showLoading(message) {
+  loadingText.textContent = message || "LOADING...";
+  loadingScreen.classList.remove("hide");
+  overlay.classList.add("hidden");
+}
+
+function hideLoading() {
+  loadingScreen.classList.add("hide");
+}
+
+// SAVE POSITION
+
+function saveState() {
+  if (!videoLoaded) return;
+
+  let time = Number.isFinite(video.currentTime)
+    ? video.currentTime
+    : resumePosition;
+
+  if ((previewSeeking || previewFrameReady) && !playbackStarted) {
+    time = 0;
+  }
+
+  sessionStorage.setItem(
+    stateKey,
+    JSON.stringify({
+      time: time,
+      playbackStarted: playbackStarted
+    })
+  );
+}
+
+// RESTORE POSITION
+
+function restoreState() {
+  try {
+    const saved = sessionStorage.getItem(stateKey);
+
+    if (!saved) return;
+
+    const state = JSON.parse(saved);
+
+    resumePosition = Number(state.time) || 0;
+    playbackStarted = !!state.playbackStarted;
+
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
+// REDIRECT
+
+function openAdsterra(type) {
+  if (navigating) return;
+
+  saveState();
+
+  if (type === "first") {
+    sessionStorage.setItem(firstAdKey, "yes");
+  }
+
+  if (type === "second") {
+    sessionStorage.setItem(secondAdKey, "yes");
+  }
+
+  sessionStorage.setItem(pendingKey, "yes");
+
+  navigating = true;
+  video.pause();
+
+  location.assign(ADSTERRA);
+}
+
+// THUMBNAIL
+
+function createThumbnail() {
+  if (!videoLoaded) return;
+  if (!Number.isFinite(video.duration)) return;
+  if (resumePosition > 0) return;
+  if (previewSeeking) return;
+
+  previewSeeking = true;
+  previewFrameReady = false;
+
+  const previewTime = Math.min(1.5, video.duration / 2);
+
+  try {
+    video.currentTime = previewTime;
+  } catch (error) {
+    previewSeeking = false;
+    console.warn("Thumbnail gagal", error);
+  }
+}
+
+// RESUME VIDEO
+
+async function tryResume() {
+  if (resuming || navigating || !videoLoaded) return;
+
+  if (sessionStorage.getItem(pendingKey) !== "yes") return;
+
+  resuming = true;
+  showLoading("LOADING...");
+
+  const target = Number(resumePosition) || 0;
+
+  try {
+    if (
+      target > 0 &&
+      Number.isFinite(video.duration) &&
+      target < video.duration
+    ) {
+      if (Math.abs(video.currentTime - target) > 0.5) {
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            cleanup();
+            reject(new Error("Seek timeout"));
+          }, 10000);
+
+          function cleanup() {
+            clearTimeout(timeout);
+            video.removeEventListener("seeked", onSeeked);
+            video.removeEventListener("error", onError);
+          }
+
+          function onSeeked() {
+            cleanup();
+            resolve();
+          }
+
+          function onError() {
+            cleanup();
+            reject(new Error("Gagal memulihkan video"));
+          }
+
+          video.addEventListener("seeked", onSeeked);
+          video.addEventListener("error", onError);
+
+          video.currentTime = target;
+        });
+      }
+    }
+
+    previewFrameReady = false;
+    playbackStarted = true;
+
+    await video.play();
+
+    sessionStorage.removeItem(pendingKey);
+
+    hideLoading();
+    overlay.classList.add("hidden");
+    statusText.textContent = "";
+
+  } catch (error) {
+    console.warn(error);
+
+    hideLoading();
+    overlay.classList.remove("hidden");
+
+    statusText.textContent =
+      "Tekan Play untuk melanjutkan video.";
+
+  } finally {
+    resuming = false;
+  }
+}
+
+// LOAD VIDEO JSON
+
+async function loadVideo() {
+  showLoading("LOADING...");
+
+  try {
+    const response = await fetch(
+      JSON_URL,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("videos.json tidak ditemukan");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.videos) || !data.videos.length) {
+      throw new Error("Daftar video kosong");
+    }
+
+    const selected = requestedId
+      ? data.videos.find(item => item.id === requestedId)
+      : data.videos[0];
+
+    if (!selected || !selected.cdn) {
+      throw new Error("ID video tidak ditemukan");
+    }
+
+    const cdn = new URL(selected.cdn, location.href);
+
+    if (!["https:", "http:"].includes(cdn.protocol)) {
+      throw new Error("URL CDN tidak valid");
+    }
+
+    restoreState();
+
+    video.src = cdn.href;
+    video.load();
+
+  } catch (error) {
+    loadingText.textContent = "VIDEO ERROR";
+
+    statusText.textContent =
+      "Gagal memuat video: " + error.message;
+
+    console.error(error);
+  }
+}
+
+// METADATA
+
+video.addEventListener("loadedmetadata", function() {
+  videoLoaded = true;
+
+  if (!metadataRestored) {
+    metadataRestored = true;
+
+    if (sessionStorage.getItem(pendingKey) === "yes") {
+      tryResume();
+      return;
+    }
+
+    if (
+      resumePosition > 0 &&
+      Number.isFinite(video.duration) &&
+      resumePosition < video.duration
+    ) {
+      previewSeeking = true;
+      video.currentTime = resumePosition;
+    } else {
+      createThumbnail();
+    }
+  }
+});
+
+// FRAME READY
+
+video.addEventListener("seeked", function() {
+  if (previewSeeking) {
+    previewSeeking = false;
+    previewFrameReady = resumePosition <= 0;
+
+    hideLoading();
+    overlay.classList.remove("hidden");
+    statusText.textContent = "";
+
+  } else if (videoLoaded && video.paused) {
+    hideLoading();
+    overlay.classList.remove("hidden");
+  }
+});
+
+// VIDEO READY
+
+video.addEventListener("canplay", function() {
+  if (!previewSeeking && !resuming) {
+    hideLoading();
+  }
+});
+
+// BUFFERING
+
+video.addEventListener("waiting", function() {
+  if (!video.paused && !navigating) {
+    showLoading("LOADING...");
+  }
+});
+
+video.addEventListener("playing", function() {
+  hideLoading();
+});
+
+// START PLAYBACK
+
+async function startPlayback() {
+  if (navigating) return;
+
+  if (sessionStorage.getItem(firstAdKey) !== "yes") {
+    openAdsterra("first");
+    return;
+  }
+
+  showLoading("LOADING...");
+
+  try {
+    if (previewFrameReady && !playbackStarted) {
+      previewFrameReady = false;
+
+      if (video.currentTime !== 0) {
+        video.currentTime = 0;
+      }
+    }
+
+    await video.play();
+
+    playbackStarted = true;
+
+    hideLoading();
+    overlay.classList.add("hidden");
+    statusText.textContent = "";
+
+  } catch (error) {
+    hideLoading();
+    overlay.classList.remove("hidden");
+
+    statusText.textContent =
+      "Tekan tombol Play untuk memutar video.";
+  }
+}
+
+// PLAY BUTTON
+
+overlay.addEventListener("click", function() {
+  startPlayback();
+});
+
+// PLAY EVENT
+
+video.addEventListener("play", function() {
+  if (sessionStorage.getItem(firstAdKey) !== "yes") {
+    video.pause();
+    openAdsterra("first");
+    return;
+  }
+
+  playbackStarted = true;
+  overlay.classList.add("hidden");
+});
+
+// PAUSE EVENT
+
+video.addEventListener("pause", function() {
+  saveState();
+
+  if (!video.ended && !navigating) {
+    overlay.classList.remove("hidden");
+  }
+});
+
+// AUTO REDIRECT DETIK 40
+
+video.addEventListener("timeupdate", function() {
+  if (
+    navigating ||
+    video.paused ||
+    !playbackStarted ||
+    redirectingSecond
+  ) return;
+
+  if (
+    video.currentTime >= 40 &&
+    sessionStorage.getItem(secondAdKey) !== "yes"
+  ) {
+    redirectingSecond = true;
+    openAdsterra("second");
+  }
+});
+
+// VIDEO ENDED
+
+video.addEventListener("ended", function() {
+  saveState();
+  overlay.classList.remove("hidden");
+});
+
+// VIDEO ERROR
+
+video.addEventListener("error", function() {
+  if (navigating) return;
+
+  loadingText.textContent = "VIDEO ERROR";
+
+  statusText.textContent =
+    "Periksa link CDN atau coba muat ulang halaman.";
+});
+
+// RETURN FROM ADSTERRA
+
+window.addEventListener("pageshow", function() {
+  navigating = false;
+  restoreState();
+
+  if (videoLoaded) {
+    tryResume();
+  }
+});
+
+// SAVE WHEN LEAVING
+
+window.addEventListener("pagehide", saveState);
+
+document.addEventListener("visibilitychange", function() {
+  if (document.visibilityState === "hidden") {
+    saveState();
+  }
+});
+
+// UPLOAD BUTTON
+
+document.getElementById("upload").addEventListener(
+  "click",
+  function() {
+    location.assign(ADSTERRA);
+  }
+);
+
+// COLLECTION BUTTON
+
+document.getElementById("collection").addEventListener(
+  "click",
+  function() {
+    location.assign(ADSTERRA);
+  }
+);
+
+// TELEGRAM BUTTON
+
+document.getElementById("telegram").addEventListener(
+  "click",
+  function() {
+    location.assign(TELEGRAM);
+  }
+);
+
+// START
+
+loadVideo();
+
+</script>
+
+</body>
+</html>
