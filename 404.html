@@ -6,6 +6,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 - vidjey</title>
 
+<!-- =================================
+     REDIRECT ID VIDEO KE INDEX
+================================= -->
+
+<script>
+(function() {
+
+  const path = location.pathname;
+
+  let id = "";
+
+  try {
+    id = decodeURIComponent(
+      path.split("/").filter(Boolean).pop() || ""
+    );
+  } catch (error) {
+    return;
+  }
+
+  // Pastikan URL merupakan ID video MP4
+  if (/^[a-zA-Z0-9_-]+\.mp4$/i.test(id)) {
+
+    location.replace(
+      "/?id=" + encodeURIComponent(id)
+    );
+
+  }
+
+})();
+</script>
+
 <style>
 * {
   box-sizing: border-box;
@@ -61,7 +92,7 @@ h2 {
   margin-bottom: 35px;
 }
 
-/* SPINNER */
+/* BLUE SPINNER */
 
 .spinner {
   position: relative;
@@ -80,8 +111,9 @@ h2 {
   margin: -4px;
   border-radius: 50%;
   background: #2196ff;
-  transform: rotate(calc(var(--i) * 30deg))
-             translateY(-26px);
+  transform:
+    rotate(calc(var(--i) * 30deg))
+    translateY(-26px);
   opacity: calc(0.2 + var(--i) * 0.065);
 }
 
@@ -127,6 +159,7 @@ button {
 }
 
 @media(max-width:480px) {
+
   .error-code {
     font-size: 90px;
   }
@@ -134,6 +167,7 @@ button {
   .logo {
     font-size: 34px;
   }
+
 }
 </style>
 </head>
@@ -145,6 +179,7 @@ button {
   <div class="logo">vidjey</div>
 
   <div class="spinner">
+
     <span style="--i:0"></span>
     <span style="--i:1"></span>
     <span style="--i:2"></span>
@@ -157,6 +192,7 @@ button {
     <span style="--i:9"></span>
     <span style="--i:10"></span>
     <span style="--i:11"></span>
+
   </div>
 
   <div class="error-code">404</div>
@@ -170,11 +206,14 @@ button {
 
   <div class="buttons">
 
-    <button class="home" onclick="location.href='/'">
+    <button
+      class="home"
+      onclick="location.href='/'">
       Kembali ke Beranda
     </button>
 
-    <button class="telegram"
+    <button
+      class="telegram"
       onclick="location.href='https://t.me/wuikwuik'">
       Join Telegram
     </button>
@@ -189,4 +228,3 @@ button {
 
 </body>
 </html>
-
