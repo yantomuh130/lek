@@ -1,1 +1,192 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 - vidjey</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff;
+  color: #171923;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 680px;
+  padding: 25px 20px;
+  text-align: center;
+}
+
+/* LOGO */
+
+.logo {
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -1px;
+  text-align: left;
+  margin-bottom: 70px;
+}
+
+/* 404 */
+
+.error-code {
+  font-size: 105px;
+  font-weight: 800;
+  color: #2196ff;
+  line-height: 1;
+  margin-bottom: 15px;
+}
+
+h2 {
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+.description {
+  color: #888;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 35px;
+}
+
+/* SPINNER */
+
+.spinner {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  animation: spin 1.2s linear infinite;
+}
+
+.spinner span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: #2196ff;
+  transform: rotate(calc(var(--i) * 30deg))
+             translateY(-26px);
+  opacity: calc(0.2 + var(--i) * 0.065);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* BUTTONS */
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 19px;
+  border: none;
+  border-radius: 15px;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+
+.home {
+  background: #2196ff;
+  color: #fff;
+}
+
+.telegram {
+  background: #f1f5f9;
+  color: #2196ff;
+  border: 1px solid #dce1e7;
+}
+
+.footer {
+  margin-top: 35px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+@media(max-width:480px) {
+  .error-code {
+    font-size: 90px;
+  }
+
+  .logo {
+    font-size: 34px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">vidjey</div>
+
+  <div class="spinner">
+    <span style="--i:0"></span>
+    <span style="--i:1"></span>
+    <span style="--i:2"></span>
+    <span style="--i:3"></span>
+    <span style="--i:4"></span>
+    <span style="--i:5"></span>
+    <span style="--i:6"></span>
+    <span style="--i:7"></span>
+    <span style="--i:8"></span>
+    <span style="--i:9"></span>
+    <span style="--i:10"></span>
+    <span style="--i:11"></span>
+  </div>
+
+  <div class="error-code">404</div>
+
+  <h2>Video Tidak Ditemukan</h2>
+
+  <div class="description">
+    Maaf, halaman atau video yang kamu cari
+    tidak tersedia atau mungkin sudah dipindahkan.
+  </div>
+
+  <div class="buttons">
+
+    <button class="home" onclick="location.href='/'">
+      Kembali ke Beranda
+    </button>
+
+    <button class="telegram"
+      onclick="location.href='https://t.me/wuikwuik'">
+      Join Telegram
+    </button>
+
+  </div>
+
+  <div class="footer">
+    © vidjey - All Rights Reserved
+  </div>
+
+</div>
+
+</body>
+</html>
+
